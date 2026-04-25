@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>3LG Home Office</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── DESIGN TOKENS ── */
+:root {
+  --bg:       #0A0A0A;
+  --bg2:      #141414;
+  --bg3:      #1A1A1A;
+  --border:   #1F1F1F;
+  --green:    #00A550;
+  --red:      #CC0000;
+  --text:     #E0E0E0;
+  --muted:    #888888;
+  --dim:      #555555;
+  --green-dim: rgba(0,165,80,.1);
+  --green-glow: rgba(0,165,80,.35);
+  --border-green: rgba(0,165,80,.3);
+  --hf: 'Bebas Neue', sans-serif;
+  --bf: 'DM Sans', sans-serif;
+  --mf: 'DM Mono', monospace;
+  --sf: 'Lora', serif;
+  --sidebar-w: 280px;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body {
+  background: #0A0A0A !important;
+  color: #E0E0E0 !important;
+  font-family: 'DM Sans', sans-serif !important;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius:2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+
+/* ── LAYOUT ROOT ── */
+.app { display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+
+/* ── TOP NAV ── */
+.nav {
+  height: 48px;
+  background: #0A0A0A !important;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  z-index: 200;
+  flex-shrink: 0;
+}
+.nav-logo {
+  font-family: var(--hf);
+  font-size: 20px;
+  letter-spacing: 3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #E0E0E0 !important;
+}
+.nav-logo .r { color: #CC0000 !important; }
+.nav-logo .g { color: #00A550 !important; }
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--green-glow);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 6px var(--green-glow); }
+  50%      { box-shadow: 0 0 14px var(--green-glow); }
+}
+.nav-tagline {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+  margin-left: 4px;
+}
+.nav-spacer { flex: 1; }
+.nav-status {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: var(--green-dim);
+  color: #00A550 !important;
+  border: 1px solid var(--border-green);
+  text-transform: uppercase;
+}
+.nav-status.saving { background: rgba(255,165,0,.1); color: orange !important; border-color: rgba(255,165,0,.3); }
+.nav-status.err    { background: rgba(204,0,0,.1);   color: #CC0000 !important; border-color: rgba(204,0,0,.3); }
+
+/* ── BODY ROW ── */
+.body-row {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  max-width: var(--sidebar-w);
+  height: 100%;
+  background: #141414 !important;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.sidebar-section { flex-shrink: 0; }
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+  flex-shrink: 0;
+}
+.sidebar-label {
+  font-family: var(--mf);
+  font-size: 7px;
+  letter-spacing: 2px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+  padding: 10px 16px 4px;
+}
+
+/* Renderer buttons */
+.renderer-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all .15s;
+  font-family: var(--mf);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+  background: transparent;
+  border-top: none; border-right: none; border-bottom: none;
+  width: 100%;
+  text-align: left;
+}
+.renderer-btn:hover { color: #E0E0E0 !important; background: rgba(255,255,255,.03); }
+.renderer-btn.active {
+  border-left-color: #00A550;
+  color: #00A550 !important;
+  background: var(--green-dim);
+}
+.renderer-btn .icon { font-size: 14px; width: 20px; text-align: center; }
+
+/* Folder buttons */
+.folder-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: var(--mf);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+}
+.folder-btn:hover { color: #E0E0E0 !important; background: rgba(255,255,255,.03); }
+.folder-btn.active { color: #00A550 !important; background: var(--green-dim); }
+.folder-btn .icon { font-size: 14px; width: 20px; text-align: center; }
+
+/* Systems nav */
+.systems-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0 8px;
+}
+.system-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  font-family: var(--mf);
+  font-size: 9px;
+  letter-spacing: .5px;
+  color: var(--dim) !important;
+  text-transform: uppercase;
+  cursor: default;
+  transition: color .15s;
+}
+.system-item:hover { color: var(--muted) !important; }
+.system-item .icon { font-size: 12px; width: 18px; text-align: center; opacity: .6; }
+
+/* ── MAIN WORKSPACE ── */
+.workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0A0A0A !important;
+}
+
+/* ── TOOLBAR ── */
+.toolbar {
+  height: 56px;
+  background: #141414 !important;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.toolbar-title {
+  font-family: var(--hf);
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: #E0E0E0 !important;
+}
+.toolbar-spacer { flex: 1; }
+.toolbar-actions { display: flex; gap: 6px; align-items: center; }
+.tbtn {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: 1px;
+  padding: 5px 12px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted) !important;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.tbtn:hover { border-color: var(--green); color: #00A550 !important; }
+.tbtn.danger:hover { border-color: var(--red); color: #CC0000 !important; }
+.renderer-badge {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: var(--green-dim);
+  color: #00A550 !important;
+  border: 1px solid var(--border-green);
+  text-transform: uppercase;
+}
+
+/* ── WORKSPACE PANELS ── */
+.ws-panel { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+.ws-panel.active { display: flex; }
+
+/* ── DOC SUITE — TWO PANEL SPLIT ── */
+.doc-split {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* LEFT — INPUT ENGINE */
+.input-engine {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  background: #0A0A0A !important;
+}
+.input-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #141414 !important;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.input-header-label {
+  font-family: var(--mf);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #00A550 !important;
+  text-transform: uppercase;
+}
+.input-header-sub {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: var(--muted) !important;
+}
+
+/* Input mode tabs */
+.input-tabs {
+  display: flex;
+  background: #141414 !important;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.itab {
+  flex: 1;
+  padding: 8px;
+  font-family: var(--mf);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--muted) !important;
+  text-align: center;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  text-transform: uppercase;
+  transition: all .15s;
+}
+.itab:hover { color: #E0E0E0 !important; }
+.itab.active { color: #00A550 !important; border-bottom-color: #00A550; }
+
+/* Conversation history */
+.conv-history {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.msg-user {
+  align-self: flex-end;
+  background: #00A550;
+  color: #fff !important;
+  padding: 8px 12px;
+  border-radius: 12px 12px 2px 12px;
+  font-size: 13px;
+  max-width: 80%;
+  font-family: var(--bf);
+}
+.msg-ai {
+  align-self: flex-start;
+  background: #141414;
+  color: #E0E0E0 !important;
+  padding: 8px 12px;
+  border-radius: 12px 12px 12px 2px;
+  font-size: 13px;
+  max-width: 85%;
+  font-family: var(--bf);
+  border: 1px solid var(--border);
+}
+
+/* Input panels */
+.input-panel { display: none; flex-direction: column; flex-shrink: 0; }
+.input-panel.active { display: flex; }
+
+/* TYPE tab */
+.type-panel textarea {
+  background: #0A0A0A !important;
+  border: none;
+  outline: none;
+  color: #E0E0E0 !important;
+  font-family: var(--bf);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 14px 16px;
+  resize: none;
+  height: 130px;
+  border-top: 1px solid var(--border);
+}
+.type-panel textarea::placeholder { color: var(--dim) !important; font-size: 12px; }
+.type-panel-actions {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #141414 !important;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
+/* SPEAK tab */
+.speak-panel {
+  padding: 24px 16px;
+  align-items: center;
+  gap: 12px;
+  background: #0A0A0A !important;
+  border-top: 1px solid var(--border);
+}
+.speak-transcript {
+  width: 100%;
+  min-height: 40px;
+  background: #141414;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-family: var(--bf);
+  font-size: 12px;
+  color: #E0E0E0 !important;
+  font-style: italic;
+  text-align: center;
+}
+.mic-btn {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: #141414;
+  border: 2px solid var(--border);
+  font-size: 28px;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mic-btn:hover, .mic-btn.recording {
+  border-color: #00A550;
+  background: var(--green-dim);
+  box-shadow: 0 0 20px var(--green-glow);
+}
+.speak-actions { display: flex; gap: 8px; }
+
+/* UPLOAD tab */
+.upload-panel {
+  padding: 16px;
+  background: #0A0A0A !important;
+  border-top: 1px solid var(--border);
+}
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 30px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+}
+.drop-zone:hover, .drop-zone.over {
+  border-color: #00A550;
+  background: var(--green-dim);
+}
+.drop-zone-icon { font-size: 28px; margin-bottom: 8px; }
+.drop-zone-text { font-family: var(--mf); font-size: 9px; letter-spacing: 1px; color: var(--muted) !important; }
+.drop-zone-text strong { color: #E0E0E0 !important; display: block; margin-bottom: 4px; font-size: 11px; }
+.file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.file-chip {
+  background: var(--green-dim);
+  border: 1px solid var(--border-green);
+  border-radius: 3px;
+  padding: 3px 8px;
+  font-family: var(--mf);
+  font-size: 8px;
+  color: #00A550 !important;
+  letter-spacing: .5px;
+}
+
+/* Contract templates quick-select */
+.contract-templates {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #141414 !important;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow-y: auto;
+  max-height: 200px;
+}
+.contract-templates.visible { display: flex; }
+.ct-label {
+  font-family: var(--mf);
+  font-size: 7px;
+  letter-spacing: 2px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.ct-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 6px 10px;
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: .5px;
+  color: var(--muted) !important;
+  cursor: pointer;
+  text-align: left;
+  transition: all .15s;
+  text-transform: uppercase;
+}
+.ct-btn:hover { border-color: #00A550; color: #00A550 !important; }
+
+/* RIGHT — OUTPUT ENGINE */
+.output-engine {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0A0A0A !important;
+}
+.output-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #141414 !important;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.output-header-label {
+  font-family: var(--mf);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+}
+.output-save-badge {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #00A550 !important;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.output-save-badge.show { opacity: 1; }
+
+/* Format toolbar (edit mode only) */
+.format-toolbar {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background: #141414 !important;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.format-toolbar.visible { display: flex; }
+.fmt-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 3px 7px;
+  font-family: var(--mf);
+  font-size: 8px;
+  color: var(--muted) !important;
+  cursor: pointer;
+  transition: all .15s;
+}
+.fmt-btn:hover { border-color: #00A550; color: #00A550 !important; }
+.fmt-sep { width: 1px; height: 14px; background: var(--border); margin: 0 2px; }
+
+/* Output area */
+.output-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px;
+  background: #FFFFFF;
+  color: #111111 !important;
+  font-family: 'Lora', serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.output-area[contenteditable="true"] { outline: none; }
+.output-area[contenteditable="true"]:focus { box-shadow: inset 0 0 0 2px rgba(0,165,80,.2); }
+
+/* Output empty state */
+.output-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 10px;
+  opacity: .25;
+  text-align: center;
+}
+.output-empty-icon { font-size: 40px; }
+.output-empty-text {
+  font-family: var(--mf);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #111 !important;
+  text-transform: uppercase;
+}
+.output-empty-sub { font-family: var(--mf); font-size: 9px; color: #555 !important; }
+
+/* Output doc styles */
+.doc-out h1 {
+  font-family: var(--hf);
+  font-size: 28px;
+  letter-spacing: 2px;
+  border-bottom: 2px solid #CC0000;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  color: #111 !important;
+}
+.doc-out h2 {
+  font-family: var(--hf);
+  font-size: 20px;
+  letter-spacing: 1px;
+  color: #00A550 !important;
+  margin: 18px 0 6px;
+}
+.doc-out h3 { font-size: 14px; font-weight: 600; margin: 14px 0 4px; color: #111 !important; }
+.doc-out p { margin-bottom: 10px; color: #111 !important; }
+.doc-out ul, .doc-out ol { margin: 0 0 10px 20px; }
+.doc-out li { margin-bottom: 3px; color: #111 !important; }
+.doc-out table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+.doc-out th { background: #f0f0f0; border: 1px solid #ddd; padding: 7px 10px; text-align: left; font-family: var(--mf); font-size: 10px; letter-spacing: 1px; color: #00A550 !important; }
+.doc-out td { border: 1px solid #ddd; padding: 7px 10px; font-size: 13px; color: #111 !important; }
+.doc-out .highlight-box {
+  background: rgba(0,165,80,.08);
+  border-left: 4px solid #00A550;
+  padding: 14px;
+  border-radius: 0 6px 6px 0;
+  margin: 12px 0;
+}
+
+/* ── FOLDER PANELS ── */
+.folder-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  background: #0A0A0A !important;
+}
+.folder-header {
+  margin-bottom: 24px;
+}
+.folder-title {
+  font-family: var(--hf);
+  font-size: 32px;
+  letter-spacing: 3px;
+  color: #E0E0E0 !important;
+  margin-bottom: 4px;
+}
+.folder-subtitle {
+  font-family: var(--mf);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+}
+
+/* ── FUNDING CENTER ── */
+.master-checklist-card {
+  background: #141414;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.mc-stat { display: flex; flex-direction: column; gap: 2px; }
+.mc-stat-val {
+  font-family: var(--hf);
+  font-size: 24px;
+  letter-spacing: 2px;
+  color: #00A550 !important;
+}
+.mc-stat-label {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+}
+.mc-spacer { flex: 1; }
+
+.funding-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media (max-width: 900px) { .funding-grid { grid-template-columns: 1fr; } }
+
+.funding-card {
+  background: #141414;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.funding-card:hover { border-color: #00A550; transform: translateY(-1px); }
+.fc-amount {
+  font-family: var(--hf);
+  font-size: 20px;
+  letter-spacing: 1px;
+  color: #00A550 !important;
+}
+.fc-name {
+  font-family: var(--bf);
+  font-size: 13px;
+  font-weight: 600;
+  color: #E0E0E0 !important;
+}
+.fc-meta {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: .5px;
+  color: var(--muted) !important;
+}
+.fc-status {
+  display: inline-block;
+  font-family: var(--mf);
+  font-size: 7px;
+  letter-spacing: 1px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+.fc-status.active { background: var(--green-dim); color: #00A550 !important; border: 1px solid var(--border-green); }
+.fc-status.pending { background: rgba(255,165,0,.1); color: orange !important; border: 1px solid rgba(255,165,0,.3); }
+.fc-status.raise   { background: rgba(85,153,255,.1); color: #5599ff !important; border: 1px solid rgba(85,153,255,.3); }
+.fc-desc { font-size: 12px; color: var(--muted) !important; line-height: 1.5; }
+.fc-cta {
+  margin-top: auto;
+  font-family: var(--mf);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #00A550 !important;
+  text-transform: uppercase;
+}
+
+/* Funding detail slide-in */
+.funding-detail {
+  position: fixed;
+  top: 0; right: -480px;
+  width: 480px;
+  height: 100%;
+  background: #141414;
+  border-left: 1px solid var(--border);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  transition: right .3s ease;
+  overflow: hidden;
+}
+.funding-detail.open { right: 0; }
+.fd-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.fd-title {
+  font-family: var(--hf);
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: #00A550 !important;
+  margin-bottom: 8px;
+}
+.fd-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.fd-body { flex: 1; overflow-y: auto; padding: 20px; }
+.fd-section-title {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: #00A550 !important;
+  text-transform: uppercase;
+  margin: 16px 0 6px;
+}
+.fd-section-title:first-child { margin-top: 0; }
+.fd-text { font-size: 13px; color: #E0E0E0 !important; line-height: 1.6; margin-bottom: 8px; }
+.fd-list { list-style: none; padding: 0; }
+.fd-list li {
+  font-size: 12px;
+  color: #E0E0E0 !important;
+  padding: 4px 0;
+  padding-left: 14px;
+  position: relative;
+}
+.fd-list li::before { content: '›'; position: absolute; left: 0; color: #00A550; }
+.fd-checklist { list-style: none; padding: 0; }
+.fd-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #E0E0E0 !important;
+  padding: 5px 0;
+}
+.fd-checklist input[type="checkbox"] { accent-color: #00A550; width: 14px; height: 14px; cursor: pointer; }
+.fd-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.fd-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-family: var(--mf);
+  font-size: 9px;
+  color: var(--muted) !important;
+  cursor: pointer;
+}
+.fd-close:hover { border-color: var(--red); color: #CC0000 !important; }
+
+/* ── REAL ESTATE ── */
+.re-block {
+  background: #141414;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.re-block-title {
+  font-family: var(--hf);
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: #00A550 !important;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.re-model {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.re-model:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.re-model-title {
+  font-family: var(--mf);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #E0E0E0 !important;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.re-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.re-key {
+  font-family: var(--mf);
+  font-size: 9px;
+  letter-spacing: .5px;
+  color: var(--muted) !important;
+  min-width: 120px;
+  text-transform: uppercase;
+}
+.re-val { color: #E0E0E0 !important; }
+.re-card {
+  background: #1A1A1A;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.re-card-title {
+  font-family: var(--mf);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #CC0000 !important;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.re-bullet {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #E0E0E0 !important;
+  margin-bottom: 5px;
+}
+.re-bullet::before { content: '›'; color: #00A550; flex-shrink: 0; }
+.catalyst-stack {
+  background: #141414;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.catalyst-title {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.catalyst-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #E0E0E0 !important;
+  padding: 4px 0;
+}
+.catalyst-dot { width: 6px; height: 6px; background: #00A550; border-radius: 50%; flex-shrink: 0; }
+
+/* ── CONTRACT LIBRARY ── */
+.contract-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+@media (max-width: 900px) { .contract-gallery { grid-template-columns: 1fr; } }
+.contract-tile {
+  background: #141414;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.contract-tile:hover { border-color: #00A550; transform: translateY(-1px); }
+.ct-tile-name {
+  font-family: var(--hf);
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: #E0E0E0 !important;
+}
+.ct-tile-price {
+  font-family: var(--mf);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #00A550 !important;
+}
+.ct-tile-sub {
+  font-family: var(--mf);
+  font-size: 8px;
+  letter-spacing: .5px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+}
+.ct-tile-arrow {
+  margin-top: auto;
+  font-family: var(--mf);
+  font-size: 9px;
+  color: #00A550 !important;
+  letter-spacing: 1px;
+}
+
+/* ── BUSINESS PLAN BUILDER ── */
+.bp-header {
+  margin-bottom: 16px;
+}
+.bp-title {
+  font-family: var(--hf);
+  font-size: 28px;
+  letter-spacing: 3px;
+  color: #00A550 !important;
+  margin-bottom: 4px;
+}
+.bp-sub {
+  font-family: var(--mf);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+}
+.bp-chat {
+  background: #141414;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 60vh;
+}
+.bp-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bp-msg-ai {
+  align-self: flex-start;
+  background: #1A1A1A;
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 12px 2px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #E0E0E0 !important;
+  max-width: 85%;
+  font-family: var(--bf);
+  line-height: 1.6;
+}
+.bp-msg-user {
+  align-self: flex-end;
+  background: #00A550;
+  border-radius: 12px 12px 2px 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #fff !important;
+  max-width: 80%;
+  font-family: var(--bf);
+}
+.bp-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  background: #1A1A1A;
+  flex-shrink: 0;
+}
+.bp-input-row textarea {
+  flex: 1;
+  background: #0A0A0A !important;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-family: var(--bf);
+  font-size: 13px;
+  color: #E0E0E0 !important;
+  outline: none;
+  resize: none;
+  height: 44px;
+  line-height: 1.5;
+}
+.bp-input-row textarea:focus { border-color: #00A550; }
+.bp-output {
+  margin-top: 20px;
+  background: #141414;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  display: none;
+}
+.bp-output.visible { display: block; }
+.bp-output-content {
+  font-size: 14px;
+  color: #E0E0E0 !important;
+  line-height: 1.7;
+}
+.bp-output-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+/* ── BUTTONS ── */
+.btn-green {
+  background: #00A550;
+  color: #000 !important;
+  border: none;
+  border-radius: 3px;
+  padding: 8px 18px;
+  font-family: var(--mf);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn-green:hover { background: #00c060; }
+.btn-green:disabled { background: var(--dim); color: #333 !important; cursor: not-allowed; }
+.btn-outline {
+  background: transparent;
+  color: var(--muted) !important;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px 18px;
+  font-family: var(--mf);
+  font-size: 9px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all .15s;
+}
+.btn-outline:hover { border-color: #00A550; color: #00A550 !important; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 16px; right: 16px;
+  background: #141414;
+  border: 1px solid #00A550;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-family: var(--mf);
+  font-size: 9px;
+  color: #00A550 !important;
+  letter-spacing: 1px;
+  z-index: 999;
+  transform: translateY(50px);
+  opacity: 0;
+  transition: all .3s;
+  box-shadow: 0 4px 20px rgba(0,0,0,.5);
+  text-transform: uppercase;
+}
+.toast.show { transform: none; opacity: 1; }
+.toast.err { border-color: #CC0000; color: #CC0000 !important; }
+
+/* ── CURSOR BLINK ── */
+.cur { display: inline-block; width: 2px; height: 1em; background: #00A550; animation: blink .7s infinite; vertical-align: middle; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .sidebar.mobile-open { display: flex; position: fixed; top: 0; left: 0; z-index: 250; height: 100%; }
+  .mobile-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--muted) !important;
+  }
+  .doc-split { flex-direction: column; }
+  .input-engine { border-right: none; border-bottom: 1px solid var(--border); }
+  .funding-grid { grid-template-columns: 1fr; }
+  .contract-gallery { grid-template-columns: 1fr; }
+  .funding-detail { width: 100%; right: -100%; }
+  .view-toggle-bar {
+    display: flex;
+    background: #141414;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .vtab {
+    flex: 1;
+    padding: 10px;
+    font-family: var(--mf);
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted) !important;
+    text-align: center;
+    cursor: pointer;
+    border-top: 2px solid transparent;
+    text-transform: uppercase;
+  }
+  .vtab.active { color: #00A550 !important; border-top-color: #00A550; }
+}
+@media (min-width: 769px) {
+  .mobile-toggle { display: none; }
+  .view-toggle-bar { display: none; }
+}
+
+/* ── OVERLAY ── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  z-index: 240;
+}
+.overlay.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── TOP NAV ── -->
+  <nav class="nav">
+    <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="nav-logo">
+      <div class="live-dot"></div>
+      <span class="r">3LG</span>&nbsp;HOME&nbsp;<span class="g">OFFICE</span>
+    </div>
+    <span class="nav-tagline">Strike once — then speak.</span>
+    <div class="nav-spacer"></div>
+    <div class="nav-status" id="saveStatus">READY</div>
+  </nav>
+
+  <!-- ── BODY ROW ── -->
+  <div class="body-row">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- RENDERERS -->
+      <div class="sidebar-section">
+        <div class="sidebar-label">Document Suite</div>
+        <button class="renderer-btn active" onclick="activateRenderer('docs',this)" id="rbtn-docs">
+          <span class="icon">📄</span> 3LG DOCS
+        </button>
+        <button class="renderer-btn" onclick="activateRenderer('contracts',this)" id="rbtn-contracts">
+          <span class="icon">📝</span> CONTRACTS
+        </button>
+        <button class="renderer-btn" onclick="activateRenderer('notes',this)" id="rbtn-notes">
+          <span class="icon">🗒</span> NOTES
+        </button>
+        <button class="renderer-btn" onclick="activateRenderer('sheets',this)" id="rbtn-sheets">
+          <span class="icon">📊</span> SHEETS
+        </button>
+        <button class="renderer-btn" onclick="activateRenderer('slides',this)" id="rbtn-slides">
+          <span class="icon">📽</span> SLIDES
+        </button>
+        <button class="renderer-btn" onclick="activateRenderer('plan',this)" id="rbtn-plan">
+          <span class="icon">🏗</span> PLAN BUILDER
+        </button>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- PERSONAL FOLDERS -->
+      <div class="sidebar-section">
+        <div class="sidebar-label">Personal Folders</div>
+        <button class="folder-btn" onclick="openFolder('funding',this)" id="fbtn-funding">
+          <span class="icon">💰</span> FUNDING CENTER
+        </button>
+        <button class="folder-btn" onclick="openFolder('realestate',this)" id="fbtn-realestate">
+          <span class="icon">🏠</span> REAL ESTATE
+        </button>
+        <button class="folder-btn" onclick="openFolder('contractlib',this)" id="fbtn-contractlib">
+          <span class="icon">📑</span> CONTRACT LIBRARY
+        </button>
+        <button class="folder-btn" onclick="openFolder('bizplan',this)" id="fbtn-bizplan">
+          <span class="icon">📋</span> BUSINESS PLAN BUILDER
+        </button>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- 14 SYSTEMS -->
+      <div class="sidebar-label">BMS Systems</div>
+      <div class="systems-scroll">
+        <div class="system-item"><span class="icon">🤖</span> Front Desk AI</div>
+        <div class="system-item"><span class="icon">👥</span> CRM</div>
+        <div class="system-item"><span class="icon">📧</span> Email Marketing</div>
+        <div class="system-item"><span class="icon">💬</span> SMS Marketing</div>
+        <div class="system-item"><span class="icon">⭐</span> Reputation</div>
+        <div class="system-item"><span class="icon">📱</span> Social Media</div>
+        <div class="system-item"><span class="icon">🌐</span> Website / Funnel</div>
+        <div class="system-item"><span class="icon">🔍</span> SEO / AEO</div>
+        <div class="system-item"><span class="icon">📅</span> Booking</div>
+        <div class="system-item"><span class="icon">🎬</span> Video Marketing</div>
+        <div class="system-item"><span class="icon">📊</span> Analytics</div>
+        <div class="system-item"><span class="icon">💳</span> Payments</div>
+        <div class="system-item"><span class="icon">📞</span> Missed Call / Text Back</div>
+        <div class="system-item"><span class="icon">📨</span> Lead Capture</div>
+      </div>
+
+    </aside>
+
+    <!-- ── MAIN WORKSPACE ── -->
+    <main class="workspace">
+
+      <!-- TOOLBAR -->
+      <div class="toolbar">
+        <span class="toolbar-title" id="toolbarTitle">Document Creation Suite</span>
+        <div class="toolbar-spacer"></div>
+        <div class="toolbar-actions">
+          <button class="tbtn danger" onclick="clearAll()" title="Clear (Ctrl+K)">✕ CLEAR</button>
+          <button class="tbtn" onclick="copyOut()" title="Copy output">⎘ COPY</button>
+          <button class="tbtn" onclick="exportOut()" title="Export">↗ EXPORT</button>
+          <button class="tbtn" id="editBtn" onclick="toggleEdit()" title="Edit mode (Ctrl+E)">✏ EDIT</button>
+        </div>
+        <div class="renderer-badge" id="rendererBadge">3LG DOCS</div>
+      </div>
+
+      <!-- ── DOC SUITE PANEL ── -->
+      <div class="ws-panel active" id="panel-docsuite">
+        <div class="doc-split">
+
+          <!-- LEFT: INPUT ENGINE -->
+          <div class="input-engine" id="inputEngine">
+            <div class="input-header">
+              <span class="input-header-label">INPUT — TYPE</span>
+              <span class="input-header-sub">Talk · Type · Upload</span>
+            </div>
+
+            <!-- Input mode tabs -->
+            <div class="input-tabs">
+              <div class="itab active" onclick="switchInputTab('type',this)">⌨ TYPE</div>
+              <div class="itab" onclick="switchInputTab('speak',this)">🎤 SPEAK</div>
+              <div class="itab" onclick="switchInputTab('upload',this)">📎 UPLOAD</div>
+            </div>
+
+            <!-- Conversation history -->
+            <div class="conv-history" id="convHistory"></div>
+
+            <!-- TYPE panel -->
+            <div class="input-panel type-panel active" id="tab-type">
+              <textarea id="promptTx" placeholder="Describe what you need...
+
+Examples:
+• Service agreement for an HVAC contractor — $3,500 scope, Birmingham AL
+• Business plan for a Black-owned restaurant, 90-day launch
+• Proposal for a $75K digital marketing retainer
+• Sales script for home services cold outreach
+• Loan proposal for a $250K commercial buildout
+
+More detail = better output. Ctrl + Enter to generate."></textarea>
+              <div class="type-panel-actions">
+                <button class="btn-green" id="genBtn" onclick="gen()">GENERATE</button>
+              </div>
+            </div>
+
+            <!-- SPEAK panel -->
+            <div class="input-panel speak-panel" id="tab-speak">
+              <div class="speak-transcript" id="speakTranscript">Listening for your voice...</div>
+              <div class="mic-btn" id="micBtn" onclick="toggleMic()">🎤</div>
+              <div class="speak-actions">
+                <button class="btn-green" id="speakSendBtn" onclick="sendSpeech()" style="display:none">SEND</button>
+              </div>
+              <div style="font-family:var(--mf);font-size:8px;color:var(--dim);letter-spacing:1px;text-align:center" id="speakNote">Auto-sends after 2 seconds of silence</div>
+            </div>
+
+            <!-- UPLOAD panel -->
+            <div class="input-panel upload-panel" id="tab-upload">
+              <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                <div class="drop-zone-icon">📁</div>
+                <div class="drop-zone-text">
+                  <strong>Drop a file or tap to browse</strong>
+                  Accepted: .pdf · .docx · .xlsx · .png · .jpg
+                </div>
+              </div>
+              <div class="file-chips" id="fileChips"></div>
+              <input type="file" id="fileInput" style="display:none" accept=".pdf,.docx,.xlsx,.png,.jpg" onchange="handleFileUpload(event)">
+            </div>
+
+            <!-- Contract templates (Contracts renderer only) -->
+            <div class="contract-templates" id="contractTemplates">
+              <div class="ct-label">Quick-Select Template</div>
+              <button class="ct-btn" onclick="loadContractTemplate('Foundation Agreement','$250/mo + $500 setup, 3-month minimum')">Foundation Agreement — $250/mo + $500 setup</button>
+              <button class="ct-btn" onclick="loadContractTemplate('Lay Up Drill Agreement','$500/mo + $500 setup, 3-month minimum')">Lay Up Drill Agreement — $500/mo + $500 setup</button>
+              <button class="ct-btn" onclick="loadContractTemplate('Game Time Agreement','$750/mo + $500 setup, 3-month minimum')">Game Time Agreement — $750/mo + $500 setup</button>
+              <button class="ct-btn" onclick="loadContractTemplate('Elite Agreement','$1,000/mo + $500 setup, 3-month minimum')">Elite Agreement — $1,000/mo + $500 setup</button>
+              <button class="ct-btn" onclick="loadContractTemplate('Founding Member Agreement','$250/mo locked for life, first 100 clients')">Founding Member Agreement — $250/mo locked for life</button>
+              <button class="ct-btn" onclick="loadContractTemplate('Agency Licensing Agreement','$2,500 certification + $1,500/mo')">Agency Licensing Agreement — $2,500 cert + $1,500/mo</button>
+              <button class="ct-btn" onclick="loadContractTemplate('Non-Disclosure Agreement (NDA)','with explicit consent section')">Non-Disclosure Agreement (NDA)</button>
+            </div>
+          </div>
+
+          <!-- RIGHT: OUTPUT ENGINE -->
+          <div class="output-engine">
+            <div class="output-header">
+              <span class="output-header-label">Output — Document</span>
+              <span class="output-save-badge" id="saveBadge">✓ SAVED</span>
+            </div>
+
+            <!-- Format toolbar (edit mode) -->
+            <div class="format-toolbar" id="formatToolbar">
+              <button class="fmt-btn" onclick="fmt('bold')"><b>B</b></button>
+              <button class="fmt-btn" onclick="fmt('italic')"><i>I</i></button>
+              <button class="fmt-btn" onclick="fmt('underline')"><u>U</u></button>
+              <div class="fmt-sep"></div>
+              <button class="fmt-btn" onclick="fmtBlock('h1')">H1</button>
+              <button class="fmt-btn" onclick="fmtBlock('h2')">H2</button>
+              <button class="fmt-btn" onclick="fmtBlock('h3')">H3</button>
+              <button class="fmt-btn" onclick="fmtBlock('p')">¶</button>
+              <div class="fmt-sep"></div>
+              <button class="fmt-btn" onclick="fmt('justifyLeft')">L</button>
+              <button class="fmt-btn" onclick="fmt('justifyCenter')">C</button>
+              <button class="fmt-btn" onclick="fmt('justifyRight')">R</button>
+              <div class="fmt-sep"></div>
+              <button class="fmt-btn" onclick="fmt('insertUnorderedList')">• List</button>
+              <button class="fmt-btn" onclick="fmt('insertOrderedList')"># List</button>
+              <div class="fmt-sep"></div>
+              <button class="fmt-btn" onclick="fmt('undo')">↩ Undo</button>
+              <button class="fmt-btn" onclick="fmt('redo')">↪ Redo</button>
+            </div>
+
+            <!-- Output content area -->
+            <div class="output-area" id="outputArea" contenteditable="false">
+              <div class="output-empty" id="outputEmpty">
+                <div class="output-empty-icon">📄</div>
+                <div class="output-empty-text">Output appears here</div>
+                <div class="output-empty-sub">Type your request then Generate</div>
+              </div>
+              <div class="doc-out" id="docContent" style="display:none"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Mobile view toggle -->
+        <div class="view-toggle-bar">
+          <div class="vtab active" onclick="mobileView('input',this)">⌨ INPUT</div>
+          <div class="vtab" onclick="mobileView('output',this)">📄 OUTPUT</div>
+        </div>
+      </div>
+
+      <!-- ── FUNDING CENTER PANEL ── -->
+      <div class="ws-panel" id="panel-funding">
+        <div class="folder-panel">
+          <div class="folder-header">
+            <div class="folder-title">💰 FUNDING CENTER</div>
+            <div class="folder-subtitle">Up to $475K Target · Black-Owned Tech Startup · Alabama · Pre-Revenue · 5 Verticals Actively Building</div>
+          </div>
+
+          <!-- Master checklist card -->
+          <div class="master-checklist-card">
+            <div class="mc-stat">
+              <div class="mc-stat-val">$475K+</div>
+              <div class="mc-stat-label">Total Target</div>
+            </div>
+            <div class="mc-stat">
+              <div class="mc-stat-val" id="appsSubmitted">0</div>
+              <div class="mc-stat-label">Applications Submitted</div>
+            </div>
+            <div class="mc-stat">
+              <div class="mc-stat-val" id="nextDeadline">May 15</div>
+              <div class="mc-stat-label">Next Deadline</div>
+            </div>
+            <div class="mc-spacer"></div>
+            <button class="btn-green" onclick="openMasterStrategy()">OPEN MASTER STRATEGY IN NOTEBOOK</button>
+          </div>
+
+          <!-- Funding grid -->
+          <div class="funding-grid" id="fundingGrid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REAL ESTATE PANEL ── -->
+      <div class="ws-panel" id="panel-realestate">
+        <div class="folder-panel">
+          <div class="folder-header">
+            <div class="folder-title">🏠 REAL ESTATE STRATEGY</div>
+            <div class="folder-subtitle">Hueytown, AL · 35023 / 35020 · West Rock Mountain Catalyst · UAB Medical West Catalyst · Aggressive Buyer's Market</div>
+          </div>
+
+          <!-- Block 1: Three Income Models -->
+          <div class="re-block">
+            <div class="re-block-title">PRIMARY — THREE INCOME MODELS</div>
+
+            <div class="re-model">
+              <div class="re-model-title">Model 1 — Airbnb / Short-Term Rental</div>
+              <div class="re-row"><span class="re-key">Catalyst</span><span class="re-val">West Rock Mountain Nature Preserve (opened 2026)</span></div>
+              <div class="re-row"><span class="re-key">Tenant</span><span class="re-val">Hikers, leisure travelers, Birmingham overflow</span></div>
+              <div class="re-row"><span class="re-key">Average Stay</span><span class="re-val">2–5 nights</span></div>
+              <div class="re-row"><span class="re-key">Revenue</span><span class="re-val">$1,500–$2,500/mo per property</span></div>
+              <div class="re-row"><span class="re-key">Platforms</span><span class="re-val">Airbnb, VRBO</span></div>
+            </div>
+
+            <div class="re-model">
+              <div class="re-model-title">Model 2 — Furnished Finder / Mid-Term Rental</div>
+              <div class="re-row"><span class="re-key">Catalyst</span><span class="re-val">UAB Medical West (5000 Medical West Way, Bessemer)</span></div>
+              <div class="re-row"><span class="re-key">Tenant</span><span class="re-val">Travel nurses, rotating physicians, medical residents</span></div>
+              <div class="re-row"><span class="re-key">Average Stay</span><span class="re-val">13 weeks</span></div>
+              <div class="re-row"><span class="re-key">Revenue</span><span class="re-val">$1,500–$2,500/mo all-inclusive per property</span></div>
+              <div class="re-row"><span class="re-key">Platforms</span><span class="re-val">Furnished Finder, Airbnb extended stay, Transplant Housing</span></div>
+            </div>
+
+            <div class="re-model">
+              <div class="re-model-title">Model 3 — Airbnb Management (Homes You Don't Buy)</div>
+              <div class="re-row"><span class="re-key">Tenant</span><span class="re-val">Distressed homeowners who don't want to sell</span></div>
+              <div class="re-row"><span class="re-key">Revenue</span><span class="re-val">$250+/mo management fee per door</span></div>
+              <div class="re-row"><span class="re-key">Acquisition Cost</span><span class="re-val">$0</span></div>
+              <div class="re-row"><span class="re-key">Bonus</span><span class="re-val">First right of refusal to purchase</span></div>
+            </div>
+          </div>
+
+          <!-- Block 2: Secondary -->
+          <div class="re-block">
+            <div class="re-block-title">SECONDARY STRATEGIES</div>
+            <div class="re-bullet">BRRRR cycle (ongoing)</div>
+            <div class="re-bullet">Daycare facility conversion</div>
+            <div class="re-bullet">Elderly / assisted living facility conversion</div>
+          </div>
+
+          <!-- Block 3: Acquisition Engine -->
+          <div class="re-block">
+            <div class="re-block-title">ACQUISITION ENGINE</div>
+            <div class="re-bullet">Door approach — 10 doors/week, every conversation logged in CRM</div>
+            <div class="re-bullet">3LG Outbound Engine — Apollo list: absentee owners, tax delinquent, pre-foreclosure, inherited (zips 35023, 35020)</div>
+            <div class="re-bullet">SMS + email sequences — "We Manage Your Airbnb" + "We Buy Houses in Hueytown" simultaneous</div>
+            <div class="re-bullet">Motivated seller form live at Hueytown landing page</div>
+            <div class="re-bullet">HML to STR conversion flow armed</div>
+          </div>
+
+          <!-- Private Lender Pitch -->
+          <div class="re-card">
+            <div class="re-card-title">Private Lender Pitch — Ready</div>
+            <div class="re-row"><span class="re-key">Deal Size</span><span class="re-val">$85K</span></div>
+            <div class="re-row"><span class="re-key">ARV</span><span class="re-val">$300K</span></div>
+            <div class="re-row"><span class="re-key">Interest</span><span class="re-val">15% interest-only · $1,062/mo to lender</span></div>
+            <div class="re-row"><span class="re-key">Lender Earns</span><span class="re-val">$12,750/yr</span></div>
+            <div class="re-row"><span class="re-key">LTV</span><span class="re-val">68% · Secured by real estate · Collateral improving during loan</span></div>
+          </div>
+
+          <!-- Regions Bank -->
+          <div class="re-card">
+            <div class="re-card-title">Regions Bank · Ronald Getteridge — Follow Up</div>
+            <div class="re-bullet">Second lien / down payment assistance angle</div>
+            <div class="re-bullet">Jefferson County restriction flagged</div>
+            <div class="re-bullet">Awaiting confirmation on outside-county eligibility</div>
+          </div>
+
+          <!-- Catalyst Stack -->
+          <div class="catalyst-stack">
+            <div class="catalyst-title">Catalyst Stack</div>
+            <div class="catalyst-item"><div class="catalyst-dot"></div>West Rock Mountain Nature Preserve — opened 2026</div>
+            <div class="catalyst-item"><div class="catalyst-dot"></div>UAB Medical West — open and operating</div>
+            <div class="catalyst-item"><div class="catalyst-dot"></div>Chick-fil-A — breaks ground fall 2026</div>
+            <div class="catalyst-item"><div class="catalyst-dot"></div>Remaining UA land — selling next</div>
+          </div>
+
+          <div style="margin-top:16px">
+            <button class="btn-green" onclick="openRealEstateInNotebook()">OPEN FULL STRATEGY IN NOTEBOOK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CONTRACT LIBRARY PANEL ── -->
+      <div class="ws-panel" id="panel-contractlib">
+        <div class="folder-panel">
+          <div class="folder-header">
+            <div class="folder-title">📑 CONTRACT LIBRARY</div>
+            <div class="folder-subtitle">Click any template to open in Contracts renderer — pre-filled with 3LG signatory info</div>
+          </div>
+          <div class="contract-gallery">
+            <div class="contract-tile" onclick="openContractFromLib('Foundation Agreement','$250/mo + $500 setup, 3-month minimum')">
+              <div class="ct-tile-name">Foundation Agreement</div>
+              <div class="ct-tile-price">$250/mo + $500 setup</div>
+              <div class="ct-tile-sub">3-month minimum</div>
+              <div class="ct-tile-arrow">Open in Contracts →</div>
+            </div>
+            <div class="contract-tile" onclick="openContractFromLib('Lay Up Drill Agreement','$500/mo + $500 setup, 3-month minimum')">
+              <div class="ct-tile-name">Lay Up Drill Agreement</div>
+              <div class="ct-tile-price">$500/mo + $500 setup</div>
+              <div class="ct-tile-sub">3-month minimum</div>
+              <div class="ct-tile-arrow">Open in Contracts →</div>
+            </div>
+            <div class="contract-tile" onclick="openContractFromLib('Game Time Agreement','$750/mo + $500 setup, 3-month minimum')">
+              <div class="ct-tile-name">Game Time Agreement</div>
+              <div class="ct-tile-price">$750/mo + $500 setup</div>
+              <div class="ct-tile-sub">3-month minimum</div>
+              <div class="ct-tile-arrow">Open in Contracts →</div>
+            </div>
+            <div class="contract-tile" onclick="openContractFromLib('Elite Agreement','$1,000/mo + $500 setup, 3-month minimum')">
+              <div class="ct-tile-name">Elite Agreement</div>
+              <div class="ct-tile-price">$1,000/mo + $500 setup</div>
+              <div class="ct-tile-sub">3-month minimum</div>
+              <div class="ct-tile-arrow">Open in Contracts →</div>
+            </div>
+            <div class="contract-tile" onclick="openContractFromLib('Founding Member Agreement','$250/mo locked for life, first 100 clients')">
+              <div class="ct-tile-name">Founding Member Agreement</div>
+              <div class="ct-tile-price">$250/mo locked for life</div>
+              <div class="ct-tile-sub">First 100 clients</div>
+              <div class="ct-tile-arrow">Open in Contracts →</div>
+            </div>
+            <div class="contract-tile" onclick="openContractFromLib('Agency Licensing Agreement','$2,500 certification + $1,500/mo')">
+              <div class="ct-tile-name">Agency Licensing Agreement</div>
+              <div class="ct-tile-price">$2,500 cert + $1,500/mo</div>
+              <div class="ct-tile-sub">Agency certification</div>
+              <div class="ct-tile-arrow">Open in Contracts →</div>
+            </div>
+            <div class="contract-tile" onclick="openContractFromLib('Non-Disclosure Agreement (NDA)','with explicit consent section')">
+              <div class="ct-tile-name">Non-Disclosure Agreement</div>
+              <div class="ct-tile-price">NDA</div>
+              <div class="ct-tile-sub">With explicit consent section</div>
+              <div class="ct-tile-arrow">Open in Contracts →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BUSINESS PLAN BUILDER PANEL ── -->
+      <div class="ws-panel" id="panel-bizplan">
+        <div class="folder-panel">
+          <div class="bp-header">
+            <div class="bp-title">BUSINESS PLAN BUILDER</div>
+            <div class="bp-sub">Conversational · No Question Limit · Say "Done" When Finished</div>
+          </div>
+
+          <div class="bp-chat">
+            <div class="bp-messages" id="bpMessages">
+              <!-- Opening message populated by JS -->
+            </div>
+            <div class="bp-input-row">
+              <textarea id="bpInput" placeholder="Type your response..." onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();bpSend();}"></textarea>
+              <button class="btn-green" onclick="bpSend()" id="bpSendBtn">SEND</button>
+            </div>
+          </div>
+
+          <div class="bp-output" id="bpOutput">
+            <div class="bp-output-content" id="bpOutputContent"></div>
+            <div class="bp-output-actions">
+              <button class="btn-green" onclick="openBpInNotebook()">OPEN IN NOTEBOOK</button>
+              <button class="btn-outline" onclick="exportBp()">EXPORT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Funding detail slide-in -->
+<div class="funding-detail" id="fundingDetail">
+  <button class="fd-close" onclick="closeFundingDetail()">✕ CLOSE</button>
+  <div class="fd-header">
+    <div class="fd-title" id="fdTitle"></div>
+    <div class="fd-badges" id="fdBadges"></div>
+  </div>
+  <div class="fd-body" id="fdBody"></div>
+  <div class="fd-footer">
+    <button class="btn-green" onclick="draftApplication(currentFunderId)">DRAFT APPLICATION</button>
+    <button class="btn-outline" onclick="closeFundingDetail()">CLOSE</button>
+  </div>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="closeFundingDetail();closeSidebar();"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// API STUBS — Coach Nick wires these server-side
+// via Hetzner proxy at localhost:3000/claude
+// ─────────────────────────────────────────────
+const ANTHROPIC_API_URL   = '/api/generate';
+const ANTHROPIC_MODEL     = 'claude-sonnet-4-20250514';
+const ANTHROPIC_MAX_TOKENS = 1000;
+const GAMMA_API_URL       = '__GAMMA_TRIGGER_PLACEHOLDER__';
+const AIRTABLE_PERSIST_URL = '__AIRTABLE_ENDPOINT_PLACEHOLDER__';
+
+// ─────────────────────────────────────────────
+// PERSISTENCE STUBS
+// ─────────────────────────────────────────────
+async function persistToAirtable(docId, content) {
+  // POST to AIRTABLE_PERSIST_URL when wired
+  // Body: { docId, content, updatedAt: Date.now(), userId: 'norman' }
+  if (AIRTABLE_PERSIST_URL === '__AIRTABLE_ENDPOINT_PLACEHOLDER__') return;
+  try {
+    await fetch(AIRTABLE_PERSIST_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ docId, content, updatedAt: Date.now(), userId: 'norman' })
+    });
+  } catch(e) {}
+}
+
+async function gammaGenerate(prompt) {
+  // Trigger Gamma (3LG Presentations engine) when wired
+  if (GAMMA_API_URL === '__GAMMA_TRIGGER_PLACEHOLDER__') return null;
+  try {
+    const r = await fetch(GAMMA_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+    return await r.json();
+  } catch(e) { return null; }
+}
+
+async function draftApplication(funderId) {
+  toast('Drafting application for ' + funderId + '...');
+  // Claude API stub — wire via proxy
+}
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let activeRenderer = localStorage.getItem('hlg_active_renderer') || 'docs';
+let editMode = false;
+let generating = false;
+let autoSaveTimer = null;
+let currentFunderId = null;
+let bpHistory = JSON.parse(localStorage.getItem('hlg_bp_history') || '[]');
+let recognition = null;
+let recognizing = false;
+let silenceTimer = null;
+let speechFinal = '';
+
+// ─────────────────────────────────────────────
+// RENDERER SYSTEM PROMPTS
+// ─────────────────────────────────────────────
+const SYS = {
+  docs: `You are the 3LG Document AI. Generate a professional business document in clean HTML. Use h1 (styled with border-bottom:2px solid #CC0000), h2 (color:#00A550), h3, p, ul, ol, table (with styled thead), strong. Add highlight boxes: <div class="highlight-box">. Return ONLY the HTML.`,
+  contracts: `You are the 3LG Contract AI. Generate a complete legally-structured contract in HTML. Include: Parties, Scope of Work, Payment Terms, Deliverables, Timeline, Terms & Conditions, Signature Block. Professional language, styled headings, payment table, signature lines. Return ONLY the HTML.`,
+  notes: `You are the 3LG Notes AI. Generate clean organized notes in HTML. Include: bold date/context header, Key Points, Action Items (colored bullets), Follow-Ups. Sharp and scannable. Return ONLY the HTML.`,
+  sheets: null,
+  slides: `You are the 3LG Presentations AI. Generate a slide deck outline in HTML. Each slide as a card: border-left:4px solid #00A550, padding:16px, background:rgba(255,255,255,.04), margin:12px 0. Bold heading, bullets. Include Title, Agenda, 5-7 content slides, CTA. Return ONLY the HTML.`,
+  plan: `You are the 3LG Business Plan AI. Generate a complete investor-ready business plan in HTML. Sections: Executive Summary (with key metrics highlight box), Business Description, Market Analysis, Competitive Advantage, Revenue Model (table), Operations Plan, Marketing Strategy, Financial Projections (Year 1-3 table), Next Steps. Return ONLY the HTML.`
+};
+
+const RENDERER_LABELS = {
+  docs: '3LG DOCS',
+  contracts: 'CONTRACTS',
+  notes: 'NOTES',
+  sheets: 'SHEETS',
+  slides: 'SLIDES',
+  plan: 'PLAN BUILDER'
+};
+
+const PLACEHOLDERS = {
+  docs: `Describe what you need...
+
+Examples:
+• Service agreement for an HVAC contractor — $3,500 scope, Birmingham AL
+• Business plan for a Black-owned restaurant, 90-day launch
+• Proposal for a $75K digital marketing retainer
+• Sales script for home services cold outreach
+• Loan proposal for a $250K commercial buildout
+
+More detail = better output. Ctrl + Enter to generate.`,
+  contracts: `Describe the contract you need...
+
+Examples:
+• Service agreement for HVAC contractor, $3,500 scope, Birmingham AL
+• Monthly retainer agreement, digital marketing, $1,500/mo
+• NDA for a strategic partnership discussion
+• Independent contractor agreement, 6-month term
+
+Ctrl + Enter to generate.`,
+  notes: `Describe what you want to capture...
+
+Examples:
+• Meeting notes — strategy session with investor, April 25
+• Key takeaways from Birmingham networking event
+• Action items from 3LG team standup
+
+Ctrl + Enter to generate.`,
+  sheets: `Describe the data table or spreadsheet you need...
+
+Examples:
+• Revenue projection table, 3LG platform, Year 1–3
+• Expense tracker for real estate acquisitions
+• Client pipeline tracker with status columns
+
+Ctrl + Enter to generate.`,
+  slides: `Describe the presentation you need...
+
+Examples:
+• Investor pitch deck for 3LG platform, 10 slides
+• Hueytown real estate opportunity overview
+• 3LG BMS platform overview for agency partners
+
+Ctrl + Enter to generate.`,
+  plan: `Describe the business plan you need...
+
+Examples:
+• Business plan for 3LG Home Services vertical, investor pitch
+• Loan proposal for $250K commercial buildout
+• Strategic plan for Hueytown real estate portfolio
+
+Ctrl + Enter to generate.`
+};
+
+// ─────────────────────────────────────────────
+// RENDERER ACTIVATION
+// ─────────────────────────────────────────────
+function activateRenderer(key, el) {
+  // Deactivate folders
+  document.querySelectorAll('.folder-btn').forEach(b => b.classList.remove('active'));
+  // Activate renderer button
+  document.querySelectorAll('.renderer-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  activeRenderer = key;
+  localStorage.setItem('hlg_active_renderer', key);
+
+  // Show doc suite panel
+  showPanel('docsuite');
+  updateToolbar(key);
+
+  // Update placeholder
+  document.getElementById('promptTx').placeholder = PLACEHOLDERS[key] || PLACEHOLDERS.docs;
+
+  // Contract templates visibility
+  const ct = document.getElementById('contractTemplates');
+  if (key === 'contracts') ct.classList.add('visible');
+  else ct.classList.remove('visible');
+
+  // Handle special renderers
+  if (key === 'sheets') {
+    showSheetsPlaceholder();
+  } else if (key === 'slides' || key === 'plan') {
+    // Plan builder shows trigger options
+    if (key === 'plan') showPlanTriggers();
+  }
+
+  toast('Mode: ' + RENDERER_LABELS[key]);
+  closeSidebar();
+}
+
+function updateToolbar(key) {
+  document.getElementById('rendererBadge').textContent = RENDERER_LABELS[key];
+  document.getElementById('toolbarTitle').textContent = 'Document Creation Suite';
+}
+
+function showSheetsPlaceholder() {
+  document.getElementById('outputEmpty').style.display = 'none';
+  const dc = document.getElementById('docContent');
+  dc.style.display = 'block';
+  dc.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;padding:40px;text-align:center;">
+    <div style="font-size:40px">📊</div>
+    <div style="font-family:var(--hf);font-size:22px;letter-spacing:2px;color:#111">3LG SHEETS</div>
+    <div style="font-family:var(--mf);font-size:10px;letter-spacing:1px;color:#555;max-width:300px">Tool integration in queue. Use 3LG Docs for tabular content for now.</div>
+  </div>`;
+}
+
+function showPlanTriggers() {
+  // Plan builder shows two trigger buttons in output area
+  document.getElementById('outputEmpty').style.display = 'none';
+  const dc = document.getElementById('docContent');
+  dc.style.display = 'block';
+  dc.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:16px;padding:40px;text-align:center;">
+    <div style="font-size:40px">🏗</div>
+    <div style="font-family:var(--hf);font-size:22px;letter-spacing:2px;color:#111">PLAN BUILDER</div>
+    <div style="font-family:var(--mf);font-size:10px;letter-spacing:1px;color:#555;margin-bottom:8px">Select plan type to begin</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <button onclick="setPlanType('business')" style="background:#00A550;color:#000;border:none;border-radius:3px;padding:10px 24px;font-family:var(--mf);font-size:10px;font-weight:600;letter-spacing:1px;cursor:pointer;">Business Plan</button>
+      <button onclick="setPlanType('loan')" style="background:#00A550;color:#000;border:none;border-radius:3px;padding:10px 24px;font-family:var(--mf);font-size:10px;font-weight:600;letter-spacing:1px;cursor:pointer;">Loan Proposal</button>
+    </div>
+  </div>`;
+}
+
+let planType = 'business';
+function setPlanType(type) {
+  planType = type;
+  document.getElementById('promptTx').placeholder = type === 'loan'
+    ? 'Describe the loan proposal you need...\n\nExample:\n• Loan proposal for $250K commercial buildout, Birmingham AL\n\nCtrl + Enter to generate.'
+    : PLACEHOLDERS.plan;
+  document.getElementById('promptTx').focus();
+  clearOutputForGeneration();
+  toast('Plan type: ' + (type === 'loan' ? 'Loan Proposal' : 'Business Plan'));
+}
+
+// ─────────────────────────────────────────────
+// FOLDER NAVIGATION
+// ─────────────────────────────────────────────
+function openFolder(key, el) {
+  document.querySelectorAll('.renderer-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.folder-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  const panelMap = {
+    funding: 'funding',
+    realestate: 'realestate',
+    contractlib: 'contractlib',
+    bizplan: 'bizplan'
+  };
+  showPanel(panelMap[key]);
+
+  const titleMap = {
+    funding: 'Funding Center',
+    realestate: 'Real Estate Strategy',
+    contractlib: 'Contract Library',
+    bizplan: 'Business Plan Builder'
+  };
+  document.getElementById('toolbarTitle').textContent = titleMap[key];
+  document.getElementById('rendererBadge').textContent = titleMap[key].toUpperCase();
+
+  if (key === 'bizplan') initBpBuilder();
+
+  closeSidebar();
+}
+
+function showPanel(key) {
+  document.querySelectorAll('.ws-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + key).classList.add('active');
+}
+
+// ─────────────────────────────────────────────
+// INPUT TABS
+// ─────────────────────────────────────────────
+function switchInputTab(tab, el) {
+  document.querySelectorAll('.itab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.input-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+
+  if (tab === 'speak') initSpeech();
+}
+
+// ─────────────────────────────────────────────
+// GENERATE
+// ─────────────────────────────────────────────
+async function gen() {
+  if (generating) return;
+  const prompt = document.getElementById('promptTx').value.trim();
+  if (!prompt) { toast('Add input first', true); return; }
+
+  if (activeRenderer === 'sheets') { toast('Sheets integration in queue — use 3LG Docs for tables', true); return; }
+  if (activeRenderer === 'slides') {
+    showOutputGenerating('Generating presentation via 3LG Presentations engine...');
+    const result = await gammaGenerate(prompt);
+    if (!result) {
+      showOutputContent('<p style="color:#555;font-family:var(--mf);font-size:11px;letter-spacing:1px;text-align:center;padding:40px">3LG Presentations engine not yet connected. Prompt saved.</p>');
+    }
+    return;
+  }
+
+  generating = true;
+  const btn = document.getElementById('genBtn');
+  btn.textContent = 'GENERATING...';
+  btn.disabled = true;
+
+  // Add user message to history
+  addConvMsg('user', prompt);
+  clearOutputForGeneration();
+  showOutputCursor();
+
+  const systemPrompt = activeRenderer === 'plan'
+    ? SYS.plan + (planType === 'loan' ? ' Focus on loan proposal format.' : '')
+    : SYS[activeRenderer];
+
+  try {
+    const res = await fetch(ANTHROPIC_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: ANTHROPIC_MODEL,
+        max_tokens: 4096,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const html = data.content?.[0]?.text || '<p style="color:#CC0000">Generation failed. Try again.</p>';
+    showOutputContent(html);
+    addConvMsg('ai', '✓ Document generated');
+    scheduleAutoSave(html);
+    toast('Document generated');
+  } catch(e) {
+    showOutputContent('<p style="color:#CC0000">Connection error. Check server connection.</p>');
+    toast('Connection error', true);
+  }
+
+  generating = false;
+  btn.textContent = 'GENERATE';
+  btn.disabled = false;
+}
+
+function clearOutputForGeneration() {
+  document.getElementById('outputEmpty').style.display = 'none';
+  const dc = document.getElementById('docContent');
+  dc.style.display = 'block';
+  dc.innerHTML = '';
+}
+function showOutputCursor() {
+  document.getElementById('docContent').innerHTML = '<span class="cur"></span>';
+}
+function showOutputContent(html) {
+  const dc = document.getElementById('docContent');
+  dc.innerHTML = '<div class="doc-out">' + html + '</div>';
+}
+function showOutputGenerating(msg) {
+  clearOutputForGeneration();
+  document.getElementById('docContent').innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:24px;font-family:var(--mf);font-size:10px;letter-spacing:1px;color:#555"><span class="cur"></span>${msg}</div>`;
+}
+
+// ─────────────────────────────────────────────
+// CONVERSATION HISTORY
+// ─────────────────────────────────────────────
+function addConvMsg(role, text) {
+  const h = document.getElementById('convHistory');
+  const div = document.createElement('div');
+  div.className = role === 'user' ? 'msg-user' : 'msg-ai';
+  div.textContent = text;
+  h.appendChild(div);
+  h.scrollTop = h.scrollHeight;
+}
+
+// ─────────────────────────────────────────────
+// CONTRACT TEMPLATES
+// ─────────────────────────────────────────────
+function loadContractTemplate(name, pricing) {
+  activateRenderer('contracts', document.getElementById('rbtn-contracts'));
+  document.getElementById('promptTx').value =
+    `Generate the ${name} contract for [BUSINESS NAME].\nSignatory: Norman Walton, CEO & Co-Founder, 3 Levels of Game.\nAddress: [BUSINESS ADDRESS].\nInclude standard terms, scope of work placeholder, payment terms,\ntermination clause, and signature blocks.\nPricing: ${pricing}.`;
+  document.getElementById('promptTx').focus();
+  toast('Template loaded: ' + name);
+}
+
+function openContractFromLib(name, pricing) {
+  loadContractTemplate(name, pricing);
+  showPanel('docsuite');
+  document.querySelectorAll('.folder-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('toolbarTitle').textContent = 'Document Creation Suite';
+  document.getElementById('rendererBadge').textContent = 'CONTRACTS';
+}
+
+// ─────────────────────────────────────────────
+// AUTO-SAVE & PERSISTENCE
+// ─────────────────────────────────────────────
+function scheduleAutoSave(html) {
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    const docId = 'hlg_docs_' + Date.now();
+    localStorage.setItem(docId, html);
+    localStorage.setItem('hlg_active_doc', docId);
+    persistToAirtable(docId, html);
+    showSaveBadge();
+  }, 8000);
+}
+
+function manualSave() {
+  const dc = document.getElementById('docContent');
+  if (!dc.innerHTML || dc.innerHTML === '') { toast('Nothing to save', true); return; }
+  const docId = 'hlg_docs_' + Date.now();
+  localStorage.setItem(docId, dc.innerHTML);
+  localStorage.setItem('hlg_active_doc', docId);
+  persistToAirtable(docId, dc.innerHTML);
+  showSaveBadge();
+  toast('Saved');
+}
+
+function showSaveBadge() {
+  const badge = document.getElementById('saveBadge');
+  badge.classList.add('show');
+  setTimeout(() => badge.classList.remove('show'), 2000);
+}
+
+// ─────────────────────────────────────────────
+// OUTPUT CONTROLS
+// ─────────────────────────────────────────────
+function copyOut() {
+  const dc = document.getElementById('docContent');
+  if (!dc.textContent.trim()) { toast('Nothing to copy', true); return; }
+  navigator.clipboard.writeText(dc.innerText).then(() => toast('Copied to clipboard'));
+}
+
+function exportOut() {
+  const dc = document.getElementById('docContent');
+  if (!dc.textContent.trim()) { toast('Nothing to export', true); return; }
+  const a = document.createElement('a');
+  a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>3LG Document</title><style>body{font-family:Georgia,serif;max-width:800px;margin:40px auto;padding:0 20px;color:#111;line-height:1.7;}h1{border-bottom:2px solid #CC0000;padding-bottom:8px;}h2{color:#00A550;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ddd;padding:8px;}</style></head><body>' + dc.innerHTML + '</body></html>');
+  a.download = '3LG-Doc-' + Date.now() + '.html';
+  a.click();
+  toast('Exported as HTML');
+}
+
+function toggleEdit() {
+  editMode = !editMode;
+  const oa = document.getElementById('outputArea');
+  const ft = document.getElementById('formatToolbar');
+  const btn = document.getElementById('editBtn');
+  oa.contentEditable = editMode ? 'true' : 'false';
+  ft.classList.toggle('visible', editMode);
+  btn.style.color = editMode ? '#00A550' : '';
+  btn.style.borderColor = editMode ? '#00A550' : '';
+  toast(editMode ? 'Edit mode on — type directly' : 'Edit mode off');
+  if (editMode) {
+    // Auto-save on input
+    oa.addEventListener('input', onEditInput);
+  } else {
+    oa.removeEventListener('input', onEditInput);
+  }
+}
+
+function onEditInput() {
+  const dc = document.getElementById('docContent');
+  scheduleAutoSave(dc.innerHTML);
+}
+
+function clearAll() {
+  document.getElementById('promptTx').value = '';
+  document.getElementById('docContent').innerHTML = '';
+  document.getElementById('docContent').style.display = 'none';
+  document.getElementById('outputEmpty').style.display = 'flex';
+  document.getElementById('convHistory').innerHTML = '';
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  toast('Cleared');
+}
+
+// ─────────────────────────────────────────────
+// FORMAT TOOLBAR
+// ─────────────────────────────────────────────
+function fmt(cmd) { document.execCommand(cmd, false, null); }
+function fmtBlock(tag) { document.execCommand('formatBlock', false, tag); }
+
+// ─────────────────────────────────────────────
+// SPEECH INPUT
+// ─────────────────────────────────────────────
+function initSpeech() {
+  const note = document.getElementById('speakNote');
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    note.textContent = 'Voice input requires Chrome or Edge.';
+    document.getElementById('micBtn').style.opacity = '.4';
+    document.getElementById('micBtn').style.cursor = 'not-allowed';
+    return;
+  }
+}
+
+function toggleMic() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    toast('Voice input requires Chrome or Edge', true);
+    return;
+  }
+  if (recognizing) {
+    recognition.stop();
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  recognition.onstart = () => {
+    recognizing = true;
+    speechFinal = '';
+    document.getElementById('micBtn').classList.add('recording');
+    document.getElementById('speakTranscript').textContent = 'Listening...';
+    document.getElementById('speakSendBtn').style.display = 'block';
+  };
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) speechFinal += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    document.getElementById('speakTranscript').textContent = speechFinal + interim;
+    // Reset silence timer
+    if (silenceTimer) clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => {
+      if (speechFinal.trim()) sendSpeech();
+    }, 2000);
+  };
+
+  recognition.onend = () => {
+    recognizing = false;
+    document.getElementById('micBtn').classList.remove('recording');
+  };
+
+  recognition.onerror = (e) => {
+    recognizing = false;
+    document.getElementById('micBtn').classList.remove('recording');
+    toast('Voice error: ' + e.error, true);
+  };
+
+  recognition.start();
+}
+
+function sendSpeech() {
+  if (recognition) recognition.stop();
+  const text = document.getElementById('speakTranscript').textContent;
+  if (!text || text === 'Listening...' || text === 'Listening for your voice...') {
+    toast('No speech detected', true);
+    return;
+  }
+  document.getElementById('promptTx').value = text;
+  switchInputTab('type', document.querySelectorAll('.itab')[0]);
+  gen();
+}
+
+// ─────────────────────────────────────────────
+// FILE UPLOAD
+// ─────────────────────────────────────────────
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const chips = document.getElementById('fileChips');
+  const chip = document.createElement('div');
+  chip.className = 'file-chip';
+  chip.textContent = file.name;
+  chips.appendChild(chip);
+  // Pass filename as context to generate
+  document.getElementById('promptTx').value = `Uploaded document: ${file.name}\n\nPlease analyze and summarize this document, or describe what you need done with it.`;
+  switchInputTab('type', document.querySelectorAll('.itab')[0]);
+  toast('File ready: ' + file.name);
+  document.getElementById('fileInput').value = '';
+}
+
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f) handleFileUpload({ target: { files: [f] } });
+});
+
+// ─────────────────────────────────────────────
+// FUNDING CENTER DATA
+// ─────────────────────────────────────────────
+const FUNDING_DATA = [
+  {
+    id: 'fedex',
+    name: 'FedEx Small Business Grant',
+    amount: '$15K–$50K',
+    status: 'active',
+    statusLabel: 'Apply Every Cycle',
+    desc: 'Annual recurring grant. Apply each cycle while pre-revenue.',
+    what: 'Annual grant competition for small businesses. FedEx awards multiple grants per cycle to businesses demonstrating innovation, community impact, and growth potential.',
+    looking: ['Strong business narrative', 'Community impact story', 'Growth plan', 'Pre-revenue or early-stage OK'],
+    angle: 'Position 3LG as a tech platform closing the digital divide for Black-owned businesses in Alabama. Emphasize the 5-vertical BMS approach and the Hueytown community catalyst.',
+    checklist: ['Complete FedEx grant application portal profile', 'Write 500-word impact narrative', 'Gather supporting documents (EIN, business plan)', 'Submit before cycle deadline', 'Set calendar reminder for next cycle'],
+    contacts: [{ name: 'FedEx Grant Portal', role: 'Application', phone: '', email: 'grants.fedex.com' }]
+  },
+  {
+    id: 'intuit',
+    name: 'Intuit QuickBooks Small Business Hero',
+    amount: '$20K/quarter',
+    status: 'active',
+    statusLabel: 'Open through May 15, 2026',
+    desc: 'Quarterly grant for small businesses using QuickBooks. Apply before May 15.',
+    what: 'Quarterly $20K grant awarded to small businesses that demonstrate resilience, innovation, and community impact. Powered by Intuit QuickBooks.',
+    looking: ['QuickBooks user preferred', 'Strong community impact', 'Business growth story', 'Diverse-owned business preferred'],
+    angle: 'Highlight 3LG as a Black-owned tech company building financial infrastructure for underserved business communities. Connect to QuickBooks integration potential.',
+    checklist: ['Apply before May 15, 2026 deadline', 'Create/verify QuickBooks account', 'Write impact narrative', 'Submit application at quickbooks.intuit.com/grants', 'Follow up post-submission'],
+    contacts: [{ name: 'Intuit Grant Team', role: 'Application', phone: '', email: 'quickbooks.intuit.com/grants' }]
+  },
+  {
+    id: 'amazon',
+    name: 'Amazon Black Business Accelerator',
+    amount: '$10K–$15K',
+    status: 'active',
+    statusLabel: 'Rolling Applications',
+    desc: 'Grant + mentorship for Black-owned businesses. Rolling applications.',
+    what: 'Amazon\'s BBA provides cash grants, business education, marketing support, and mentorship to Black-owned businesses. Rolling application cycle.',
+    looking: ['Black-owned business', 'E-commerce angle or potential', 'Growth-stage business', 'Strong founder story'],
+    angle: 'Lead with the 3LG E-Commerce vertical and the platform\'s ability to help other Black-owned businesses scale online. Norman\'s founder story is the anchor.',
+    checklist: ['Apply at amazon.com/bba', 'Prepare founder bio and business overview', 'Document e-commerce strategy', 'Submit supporting financials', 'Prepare for accelerator interview'],
+    contacts: [{ name: 'Amazon BBA', role: 'Application Portal', phone: '', email: 'amazon.com/bba' }]
+  },
+  {
+    id: 'outta',
+    name: 'Outta Excuses Grant',
+    amount: '$3K/quarter + $10K annual',
+    status: 'active',
+    statusLabel: 'Active',
+    desc: 'Recurring quarterly + annual prize pool.',
+    what: 'Quarterly $3K grant plus $10K annual prize pool for Black entrepreneurs. Recurring opportunity — apply every cycle.',
+    looking: ['Black entrepreneur', 'Clear business model', 'Community impact', 'Execution track record'],
+    angle: 'Document 3LG\'s execution momentum — the 5 verticals, the Hueytown real estate pipeline, the BMS platform build. Show action, not just vision.',
+    checklist: ['Register at outtaexcuses.com', 'Document Q1 execution milestones', 'Submit quarterly application', 'Prepare annual prize submission', 'Track submission deadlines'],
+    contacts: [{ name: 'Outta Excuses', role: 'Grant Portal', phone: '', email: 'outtaexcuses.com' }]
+  },
+  {
+    id: 'sba',
+    name: 'SBA SBIR Phase I',
+    amount: '$150K',
+    status: 'pending',
+    statusLabel: '90–120 Day Track',
+    desc: 'AEO agent qualifies. Federal small business innovation research.',
+    what: 'The Small Business Innovation Research (SBIR) program provides $150K Phase I awards to small businesses conducting R&D with commercial potential. The 3LG AEO (Answer Engine Optimization) AI agent qualifies as innovative technology.',
+    looking: ['R&D with commercial potential', 'Small business (under 500 employees)', 'US-based', 'Innovative technology', 'NAICS code alignment'],
+    angle: 'Position the 3LG AEO agent as an AI-powered innovation for local business discovery and optimization. Frame the federal application around the technology\'s R&D component.',
+    checklist: ['Register at sbir.gov', 'Identify matching SBIR topic/solicitation', 'Prepare technical narrative for AEO agent', 'Get DUNS/SAM.gov registration', 'Submit Phase I application'],
+    contacts: [{ name: 'SBA SBIR Office', role: 'Federal Program', phone: '1-800-827-5722', email: 'sbir.gov' }]
+  },
+  {
+    id: 'helloalice',
+    name: 'Hello Alice',
+    amount: 'Varies',
+    status: 'active',
+    statusLabel: 'Register Today',
+    desc: 'Grant matching platform. Register profile, get matched.',
+    what: 'Hello Alice is a grant matching platform that connects small business owners to hundreds of grants, loans, and resources. Free to register — the platform matches your profile to opportunities.',
+    looking: ['Complete business profile', 'Diverse-owned business preferred', 'Active business', 'Regular profile updates'],
+    angle: 'Register immediately. This is a matching platform — the more complete the profile, the more grants 3LG gets matched to. Emphasize Black-owned, Alabama, tech, and pre-revenue status.',
+    checklist: ['Register at helloalice.com', 'Complete full business profile (100%)', 'Add all business verticals', 'Enable grant match notifications', 'Apply to all matched opportunities'],
+    contacts: [{ name: 'Hello Alice Platform', role: 'Grant Matching', phone: '', email: 'helloalice.com' }]
+  },
+  {
+    id: 'urbanimpact',
+    name: 'Urban Impact Birmingham / PNC',
+    amount: 'TBD',
+    status: 'pending',
+    statusLabel: 'Warm Intro Path',
+    desc: 'Call (205) 328-1850. Birmingham Black business pipeline.',
+    what: 'Urban Impact Birmingham, in partnership with PNC Bank, provides capital and resources to Black-owned businesses in the Birmingham metro area. Warm introduction required.',
+    looking: ['Birmingham-based business', 'Black-owned', 'Community impact', 'Warm introduction preferred'],
+    angle: 'Lead with the Hueytown community catalyst story. West Rock Mountain + UAB Medical West + 3LG platform = economic development narrative that aligns with their mission.',
+    checklist: ['Call (205) 328-1850 to schedule intro meeting', 'Prepare 10-minute pitch deck', 'Bring Hueytown real estate strategy', 'Document community impact metrics', 'Follow up within 48 hours of meeting'],
+    contacts: [{ name: 'Urban Impact Birmingham', role: 'Program Office', phone: '(205) 328-1850', email: '' }]
+  },
+  {
+    id: 'regions',
+    name: 'Regions Bank — Ronald Getteridge',
+    amount: 'TBD',
+    status: 'pending',
+    statusLabel: 'Warm Contact',
+    desc: 'Sit-down meeting. Second lien / down payment angle.',
+    what: 'Regions Bank relationship through Ronald Getteridge. Exploring second lien financing and down payment assistance for real estate acquisitions in the Hueytown market.',
+    looking: ['Real estate acquisition plan', 'Down payment strategy', 'Second lien opportunity', 'Jefferson County eligibility confirmation'],
+    angle: 'Present the $85K deal with $300K ARV. 68% LTV. Lender earns $12,750/yr. Frame as a low-risk, collateral-secured opportunity with improving asset value.',
+    checklist: ['Schedule sit-down meeting with Ronald Getteridge', 'Prepare $85K deal one-pager', 'Confirm Jefferson County / outside-county eligibility', 'Bring real estate strategy document', 'Discuss second lien structure'],
+    contacts: [{ name: 'Ronald Getteridge', role: 'Regions Bank', phone: '', email: '' }]
+  },
+  {
+    id: 'note',
+    name: 'Convertible Note',
+    amount: '$150K–$250K',
+    status: 'raise',
+    statusLabel: 'Active Raise',
+    desc: 'Converts at Series A. Standard SAFE / convertible terms.',
+    what: 'Active convertible note raise targeting $150K–$250K. Converts to equity at Series A. Standard SAFE or convertible note terms. Targeting aligned investors in tech, real estate, and Black business ecosystems.',
+    looking: ['Aligned mission investors', 'Patient capital (Series A timeline)', 'Tech + real estate portfolio fit', 'Alabama / Southeast network'],
+    angle: 'Lead with the platform vision: 5 verticals, $475K funding target, Hueytown real estate pipeline, and the BMS as infrastructure for Black-owned business growth.',
+    checklist: ['Finalize convertible note term sheet', 'Identify 10 target investors', 'Send executive summary + deck', 'Schedule investor calls', 'Close first $50K tranche'],
+    contacts: [{ name: 'Norman Walton', role: 'CEO & Co-Founder, 3LG', phone: '', email: '' }]
+  },
+  {
+    id: 'terra',
+    name: 'TERRA Investor Brief',
+    amount: 'TBD',
+    status: 'raise',
+    statusLabel: 'Pitch Ready',
+    desc: 'Hardware + software product investor pitch.',
+    what: 'TERRA is a hardware + software product under the 3LG platform. Investor brief is ready. Targeting strategic investors who understand the intersection of hardware, software, and community infrastructure.',
+    looking: ['Hardware + software investors', 'Deep tech interest', 'Community infrastructure angle', 'Alabama / Southeast market knowledge'],
+    angle: 'TERRA sits at the intersection of physical infrastructure and digital platform. Lead with the product vision, the market gap, and the 3LG distribution advantage.',
+    checklist: ['Finalize TERRA investor brief document', 'Build target investor list (10 names)', 'Schedule first 3 pitch meetings', 'Prepare product demo or prototype', 'Set follow-up cadence'],
+    contacts: [{ name: 'Norman Walton', role: 'CEO & Co-Founder, 3LG', phone: '', email: '' }]
+  }
+];
+
+function renderFundingGrid() {
+  const grid = document.getElementById('fundingGrid');
+  grid.innerHTML = FUNDING_DATA.map(f => `
+    <div class="funding-card" onclick="openFundingDetail('${f.id}')">
+      <div class="fc-amount">${f.amount}</div>
+      <div class="fc-name">${f.name}</div>
+      <div class="fc-meta">${f.statusLabel}</div>
+      <span class="fc-status ${f.status}">${f.statusLabel}</span>
+      <div class="fc-desc">${f.desc}</div>
+      <div class="fc-cta">VIEW DETAILS →</div>
+    </div>
+  `).join('');
+}
+
+function openFundingDetail(id) {
+  const f = FUNDING_DATA.find(x => x.id === id);
+  if (!f) return;
+  currentFunderId = id;
+  document.getElementById('fdTitle').textContent = f.name;
+  document.getElementById('fdBadges').innerHTML = `
+    <span class="fc-status ${f.status}">${f.statusLabel}</span>
+    <span class="fc-status active">${f.amount}</span>
+  `;
+
+  const saved = JSON.parse(localStorage.getItem('hlg_funding_progress') || '{}');
+  const checks = saved[id] || {};
+
+  document.getElementById('fdBody').innerHTML = `
+    <div class="fd-section-title">What It Is</div>
+    <div class="fd-text">${f.what}</div>
+    <div class="fd-section-title">What They're Looking For</div>
+    <ul class="fd-list">${f.looking.map(l => `<li>${l}</li>`).join('')}</ul>
+    <div class="fd-section-title">How to Present 3LG</div>
+    <div class="fd-text">${f.angle}</div>
+    <div class="fd-section-title">Action Checklist</div>
+    <ul class="fd-checklist">${f.checklist.map((c, i) => `
+      <li>
+        <input type="checkbox" id="chk_${id}_${i}" ${checks[i] ? 'checked' : ''} onchange="saveFundingCheck('${id}',${i},this.checked)">
+        <label for="chk_${id}_${i}">${c}</label>
+      </li>
+    `).join('')}</ul>
+    ${f.contacts.length ? `
+      <div class="fd-section-title">Contacts</div>
+      ${f.contacts.map(c => `
+        <div class="fd-text">
+          <strong style="color:#E0E0E0">${c.name}</strong> · ${c.role}
+          ${c.phone ? `<br><span style="font-family:var(--mf);font-size:11px;color:#00A550">${c.phone}</span>` : ''}
+          ${c.email ? `<br><span style="font-family:var(--mf);font-size:11px;color:#00A550">${c.email}</span>` : ''}
+        </div>
+      `).join('')}
+    ` : ''}
+  `;
+
+  document.getElementById('fundingDetail').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeFundingDetail() {
+  document.getElementById('fundingDetail').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  currentFunderId = null;
+}
+
+function saveFundingCheck(id, idx, val) {
+  const saved = JSON.parse(localStorage.getItem('hlg_funding_progress') || '{}');
+  if (!saved[id]) saved[id] = {};
+  saved[id][idx] = val;
+  localStorage.setItem('hlg_funding_progress', JSON.stringify(saved));
+}
+
+function openMasterStrategy() {
+  const content = FUNDING_DATA.map(f =>
+    `<h2>${f.name}</h2><p><strong>Target:</strong> ${f.amount} · <strong>Status:</strong> ${f.statusLabel}</p><p>${f.what}</p><p><strong>Angle:</strong> ${f.angle}</p>`
+  ).join('');
+  activateRenderer('docs', document.getElementById('rbtn-docs'));
+  showPanel('docsuite');
+  document.querySelectorAll('.folder-btn').forEach(b => b.classList.remove('active'));
+  showOutputContent(`<h1>FUNDING MASTER STRATEGY</h1><p><strong>Total Target:</strong> $475K+ · <strong>Sources:</strong> 10 · <strong>Status:</strong> Active</p>${content}`);
+  toast('Master strategy loaded in notebook');
+}
+
+// ─────────────────────────────────────────────
+// REAL ESTATE
+// ─────────────────────────────────────────────
+function openRealEstateInNotebook() {
+  activateRenderer('docs', document.getElementById('rbtn-docs'));
+  showPanel('docsuite');
+  document.querySelectorAll('.folder-btn').forEach(b => b.classList.remove('active'));
+  showOutputContent(`
+    <h1>REAL ESTATE STRATEGY — HUEYTOWN, AL</h1>
+    <p><strong>Market:</strong> Hueytown, AL · Zips 35023 / 35020 · Aggressive Buyer's Market</p>
+    <h2>Three Income Models</h2>
+    <h3>Model 1 — Airbnb / Short-Term Rental</h3>
+    <p>Catalyst: West Rock Mountain Nature Preserve (opened 2026). Tenant: Hikers, leisure travelers, Birmingham overflow. Revenue: $1,500–$2,500/mo per property.</p>
+    <h3>Model 2 — Furnished Finder / Mid-Term Rental</h3>
+    <p>Catalyst: UAB Medical West (5000 Medical West Way, Bessemer). Tenant: Travel nurses, rotating physicians, medical residents. Average stay: 13 weeks. Revenue: $1,500–$2,500/mo all-inclusive.</p>
+    <h3>Model 3 — Airbnb Management</h3>
+    <p>Tenant: Distressed homeowners who don't want to sell. Revenue: $250+/mo management fee per door. Acquisition cost: $0. Bonus: First right of refusal to purchase.</p>
+    <h2>Private Lender Pitch</h2>
+    <p>$85K loan · $300K ARV · 15% interest-only · $1,062/mo to lender · Lender earns $12,750/yr · LTV: 68% · Secured by real estate.</p>
+    <h2>Catalyst Stack</h2>
+    <ul><li>West Rock Mountain Nature Preserve — opened 2026</li><li>UAB Medical West — open and operating</li><li>Chick-fil-A — breaks ground fall 2026</li><li>Remaining UA land — selling next</li></ul>
+  `);
+  toast('Real estate strategy loaded in notebook');
+}
+
+// ─────────────────────────────────────────────
+// BUSINESS PLAN BUILDER
+// ─────────────────────────────────────────────
+const BP_SYSTEM = `You are the 3LG Business Plan Builder agent. Coach Nick / Norman Walton is the founder. Context: 3 Levels of Game — complete BMS platform serving 5 verticals (Home Services, Real Estate, Black-Owned Businesses, E-Commerce, Food & Water). Alabama-based, pre-revenue, 5 verticals actively building, $475K funding target across 10 sources.
+
+Real estate context: Hueytown AL (zips 35023/35020), three income models (Airbnb STR via West Rock catalyst, mid-term rental via UAB Medical West catalyst, Airbnb management of homes Norman doesn't buy).
+
+Your job: ask focused follow-up questions one at a time. Build toward a complete plan. Don't overwhelm. When the user says "done" — compile the full plan in clean structure: Executive Summary, Market, Strategy, Financials, Funding Ask, Timeline.`;
+
+const BP_OPENING = `Welcome, Norman. I already know your context — Hueytown AL market, three income models, $475K funding target, 5-vertical 3LG platform, TERRA, Reserve Lounge.
+
+Tell me what this plan is for — investor pitch, grant application, or your own strategic document — and we'll build it.`;
+
+let bpInitialized = false;
+
+function initBpBuilder() {
+  if (bpInitialized) return;
+  bpInitialized = true;
+
+  const msgs = document.getElementById('bpMessages');
+  msgs.innerHTML = '';
+
+  // Restore history or show opening message
+  if (bpHistory.length > 0) {
+    bpHistory.forEach(m => {
+      const div = document.createElement('div');
+      div.className = m.role === 'user' ? 'bp-msg-user' : 'bp-msg-ai';
+      div.textContent = m.content;
+      msgs.appendChild(div);
+    });
+  } else {
+    const div = document.createElement('div');
+    div.className = 'bp-msg-ai';
+    div.textContent = BP_OPENING;
+    msgs.appendChild(div);
+    bpHistory.push({ role: 'assistant', content: BP_OPENING });
+    saveBpHistory();
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function bpSend() {
+  const input = document.getElementById('bpInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  const btn = document.getElementById('bpSendBtn');
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  // Add user message
+  bpHistory.push({ role: 'user', content: text });
+  if (bpHistory.length > 30) bpHistory = bpHistory.slice(bpHistory.length - 30);
+  addBpMsg('user', text);
+  saveBpHistory();
+
+  // Check for "done"
+  if (text.toLowerCase().trim() === 'done') {
+    await compileBpPlan();
+    btn.disabled = false;
+    btn.textContent = 'SEND';
+    return;
+  }
+
+  try {
+    const res = await fetch(ANTHROPIC_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: ANTHROPIC_MODEL,
+        max_tokens: ANTHROPIC_MAX_TOKENS,
+        system: BP_SYSTEM,
+        messages: bpHistory.filter(m => m.role !== 'system')
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'I encountered an error. Please try again.';
+    bpHistory.push({ role: 'assistant', content: reply });
+    if (bpHistory.length > 30) bpHistory = bpHistory.slice(bpHistory.length - 30);
+    addBpMsg('ai', reply);
+    saveBpHistory();
+  } catch(e) {
+    addBpMsg('ai', 'Connection error. Check server connection and try again.');
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'SEND';
+}
+
+async function compileBpPlan() {
+  addBpMsg('ai', 'Compiling your business plan...');
+  try {
+    const compilePrompt = 'The user has said "done". Compile everything discussed into a complete business plan with these sections: Executive Summary, Market Analysis, Strategy, Financials, Funding Ask, Timeline. Format as clean HTML with h1, h2, h3, p, ul, table tags. Return ONLY the HTML.';
+    const msgs = [...bpHistory.filter(m => m.role !== 'system'), { role: 'user', content: compilePrompt }];
+    const res = await fetch(ANTHROPIC_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 4096, system: BP_SYSTEM, messages: msgs })
+    });
+    const data = await res.json();
+    const html = data.content?.[0]?.text || '<p>Compilation failed. Please try again.</p>';
+    document.getElementById('bpOutputContent').innerHTML = '<div class="doc-out">' + html + '</div>';
+    document.getElementById('bpOutput').classList.add('visible');
+    toast('Business plan compiled');
+  } catch(e) {
+    addBpMsg('ai', 'Compilation error. Please try again.');
+  }
+}
+
+function addBpMsg(role, text) {
+  const msgs = document.getElementById('bpMessages');
+  const div = document.createElement('div');
+  div.className = role === 'user' ? 'bp-msg-user' : 'bp-msg-ai';
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function saveBpHistory() {
+  localStorage.setItem('hlg_bp_history', JSON.stringify(bpHistory));
+}
+
+function openBpInNotebook() {
+  const content = document.getElementById('bpOutputContent').innerHTML;
+  activateRenderer('docs', document.getElementById('rbtn-docs'));
+  showPanel('docsuite');
+  document.querySelectorAll('.folder-btn').forEach(b => b.classList.remove('active'));
+  showOutputContent(content);
+  toast('Business plan loaded in notebook');
+}
+
+function exportBp() {
+  const content = document.getElementById('bpOutputContent').innerHTML;
+  if (!content) { toast('No plan to export', true); return; }
+  const a = document.createElement('a');
+  a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>3LG Business Plan</title><style>body{font-family:Georgia,serif;max-width:800px;margin:40px auto;padding:0 20px;color:#111;line-height:1.7;}h1{border-bottom:2px solid #CC0000;padding-bottom:8px;}h2{color:#00A550;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ddd;padding:8px;}</style></head><body>' + content + '</body></html>');
+  a.download = '3LG-Business-Plan-' + Date.now() + '.html';
+  a.click();
+  toast('Business plan exported');
+}
+
+// ─────────────────────────────────────────────
+// MOBILE
+
+// ─────────────────────────────────────────────
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('overlay');
+  sb.classList.toggle('mobile-open');
+  ov.classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  // Only remove overlay if funding detail is also closed
+  if (!document.getElementById('fundingDetail').classList.contains('open')) {
+    document.getElementById('overlay').classList.remove('show');
+  }
+}
+
+function mobileView(view, el) {
+  document.querySelectorAll('.vtab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const ie = document.getElementById('inputEngine');
+  const oe = document.querySelector('.output-engine');
+  if (view === 'input') {
+    ie.style.display = 'flex';
+    if (oe) oe.style.display = 'none';
+  } else {
+    ie.style.display = 'none';
+    if (oe) oe.style.display = 'flex';
+  }
+}
+
+// ─────────────────────────────────────────────
+// KEYBOARD SHORTCUTS
+// ─────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); gen(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's')     { e.preventDefault(); manualSave(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'e')     { e.preventDefault(); toggleEdit(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k')     { e.preventDefault(); clearAll(); }
+  if (e.key === 'Escape') { closeFundingDetail(); closeSidebar(); }
+});
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+function toast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = (err ? '⚠ ' : '✓ ') + msg;
+  t.className = 'toast' + (err ? ' err' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─────────────────────────────────────────────
+// SAVE STATUS
+// ─────────────────────────────────────────────
+function setSaveStatus(s) {
+  const el = document.getElementById('saveStatus');
+  el.className = 'nav-status';
+  if (s === 'saving') { el.classList.add('saving'); el.textContent = 'SAVING...'; }
+  else if (s === 'saved') { el.textContent = 'SAVED'; setTimeout(() => { el.className = 'nav-status'; el.textContent = 'READY'; }, 3000); }
+  else if (s === 'err') { el.classList.add('err'); el.textContent = 'ERROR'; }
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+(function init() {
+  // Restore active renderer
+  const saved = localStorage.getItem('hlg_active_renderer') || 'docs';
+  const rbtn = document.getElementById('rbtn-' + saved);
+  if (rbtn) activateRenderer(saved, rbtn);
+
+  // Render funding grid
+  renderFundingGrid();
+
+  // Restore funding progress counts
+  const progress = JSON.parse(localStorage.getItem('hlg_funding_progress') || '{}');
+  let submitted = 0;
+  Object.values(progress).forEach(checks => {
+    const vals = Object.values(checks);
+    if (vals.length > 0 && vals.every(Boolean)) submitted++;
+  });
+  document.getElementById('appsSubmitted').textContent = submitted;
+})();
+</script>
+</body>
+</html>
